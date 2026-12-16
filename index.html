@@ -222,7 +222,7 @@ input,select{height:34px;border:1px solid var(--ln);border-radius:6px;background
   <div class="rk" id="rk">
     <div class="panel">
       <div style="position:relative"><button class="btn sidebtn" id="bSide">패널 접기</button></div>
-      <div class="dgw" id="dgw"><div class="dgh"><button class="btn" id="dgT">구성도 접기</button><button class="btn" id="dgO">가로로 보기</button><b>시스템 구성도</b><span>랙과 유닛을 바꾸면 자동으로 다시 그려집니다 · 유닛 클릭: 선택 · 더블클릭: 아래 랙에서 찾아가기</span></div><div class="dgb" id="dgB"></div></div>
+      <div class="dgw" id="dgw"><div class="dgh"><button class="btn" id="dgT">구성도 접기</button><button class="btn" id="dgO">가로로 보기</button><b>시스템 구성도</b><span>랙과 유닛을 바꾸면 자동으로 다시 그려집니다 · 유닛 클릭: 선택 · 더블클릭: 아래 랙에서 찾아가기 · <b class="dgtip">끌기: 유닛·증설 랙 위치 바꾸기 · Ctrl+클릭: 여러 유닛 골라 함께 옮기기</b></span></div><div class="dgb" id="dgB"></div></div>
       <input class="ttl" id="ttl1" aria-label="I/O맵 제목">
       <div id="racks"></div>
       <div class="hint">모듈을 <b>더블클릭</b>(또는 선택 후 F2)하면 UNIT·NODE·CH·모델명을 그 자리에서 바로 고칠 수 있습니다. 모듈을 끌어서 순서나 랙을 바꾸면 CH가 바로 다시 할당됩니다. 막대의 색 칸은 태그·코멘트가 입력된 비트, 오른쪽 숫자는 CH별 사용 수입니다. 랙·유닛 추가는 오른쪽 [랙·유닛 추가] 탭에서 합니다.</div>
@@ -848,7 +848,31 @@ input[type=range]{accent-color:var(--ac)}
 .recm{grid-column:1/-1;display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:5px 8px;border-radius:6px;font-size:12px;background:light-dark(#eef3fb,#1d2736)}
 .recm.ok{background:light-dark(#ebfbee,#1c2e22);color:light-dark(#2b8a3e,#8ce99a)}.recm .btn{height:24px;font-size:11.5px;padding:0 8px;margin-left:auto}
 .dgb .dglg text{font-size:10.5px;fill:var(--ink);opacity:.8}
-.dgb svg.hassel .dgu:not(.sel){opacity:.5}.dgb svg.hassel .dgu:not(.sel):hover{opacity:.85}
+.dgb svg.hassel .dgu:not(.sel):not(.msel){opacity:.5}.dgb svg.hassel .dgu:not(.sel):not(.msel):hover{opacity:.85}
+/* 구성도 끌어서 옮기기 */
+.dgb svg{user-select:none;-webkit-user-select:none}
+.dgb .dgu.mv{cursor:grab}
+.dgb.dgdrag,.dgb.dgdrag *{cursor:grabbing!important}
+.dgb .dgu.dgsrc{opacity:.25}
+.dgb .dgms{fill:#ffd43b1f;stroke:#ffd43b;stroke-width:3.5;filter:drop-shadow(0 0 5px #ffd43b)}
+.dgb .dgmsc{fill:#f59f00;stroke:#212529;stroke-width:1.5}
+.dgb .dgmsk{fill:none;stroke:#212529;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#racks .mod.msel{outline:3px solid #ffd43b;outline-offset:1px;box-shadow:0 0 8px #ffd43b99}
+.dgh .dgtip{font-weight:600;color:var(--ac)}
+.dgghost{position:fixed;z-index:9999;pointer-events:none;padding:5px 10px;border-radius:6px;background:#ffd43b;color:#3d2c00;font-weight:700;font-size:12px;line-height:1.35;box-shadow:0 4px 14px #0007;border:2px solid #f08c00;transform:translate(14px,14px);white-space:nowrap}
+.dgghost small{display:block;font-weight:500;font-size:11px}
+.dgghost.no{background:#ffe3e3;border-color:var(--bad);color:#8a1c1c}
+#dgdd .tgt{fill:#ffd43b26;stroke:#ffd43b;stroke-width:2.5;stroke-dasharray:7 4}
+#dgdd .bar{fill:#ffd43b;stroke:#e67700;stroke-width:1.2;filter:drop-shadow(0 0 4px #ffd43b)}
+.dgb .dgmv{fill:none;stroke:#ffd43b;stroke-width:4;filter:drop-shadow(0 0 6px #ffd43b);animation:dgmv .9s ease-in-out 5}
+.dgb .dgmv.a{stroke:#ff922b;stroke-width:2.5;stroke-dasharray:5 3;filter:none;animation:none}
+.dgb .dgmvt{font-size:10px;font-weight:800;text-anchor:middle;fill:#ffd43b;paint-order:stroke;stroke:#212529;stroke-width:3px}
+.dgb .dgmvt.a{fill:#ff922b}
+@keyframes dgmv{50%{stroke-opacity:.2}}
+#racks .mod.mvd{outline:3px solid #ffd43b;outline-offset:1px;animation:mvd .9s ease-in-out 5}
+#racks .mod.mva{outline:2px dashed #ff922b;outline-offset:1px}
+#racks .mvd[data-rk]{outline:3px solid #ffd43b;outline-offset:2px;animation:mvd .9s ease-in-out 5}
+@keyframes mvd{50%{outline-color:#ffd43b40}}
 .dgb .dgglow{filter:drop-shadow(0 0 5px #ffd43b);animation:dgg 1.6s ease-in-out infinite}
 @keyframes dgg{50%{stroke-opacity:.45}}
 .dgb .dgbd{font-size:9.5px;font-weight:800;text-anchor:middle;font-family:Consolas,monospace;pointer-events:none}
@@ -1324,13 +1348,16 @@ const dgShort=m=>String(m||'').replace(/^CJ\dW?-?/i,'').replace(/^CJ2M-/i,'').re
 // 구성도 그림: 처음의 평면 스타일 (그라데이션·그림자 없음)
 const DG_DEFS='';
 const DG_CN={w:12,h:38,b:12}; // 커넥터(Fujitsu 40P · I/O 연결 커넥터) 크기는 모든 유닛이 같음. b: 유닛 아래 끝에서 커넥터 아래 끝까지
+const DGMV={u:{},r:{},tm:0},DGSEL=new Set(); // DGSEL: Ctrl+클릭으로 여러 개 고른 유닛 (끌면 함께 옮김) // 방금 옮긴 유닛·랙(1) · 그 때문에 I/O 주소가 바뀐 유닛(2) 강조
 const DG_LBL={PS:1,CPU:1}; // 유닛 아래 종류 글자는 전원·CPU만 (입력·출력·A/D·D/A·증설은 표시 안 함)
 function dgUnit(u,x,y,h){
   const w=dgW(u),bw=w-2,k=u.kind,c=DG_C[k]||'#868e96',sel=u.id===selU,m=dgShort(u.model),cx=x+bw/2,pts=+u.pts||0;let g='';
   const R=(X,Y,W,H,f,ex)=>'<rect x="'+X+'" y="'+Y+'" width="'+W+'" height="'+H+'" fill="'+f+'"'+(ex||'')+'/>';
   const cn=xx=>{const cy=y+h-DG_CN.b-DG_CN.h;return R(xx,cy,DG_CN.w,DG_CN.h,'#2b2f35',' rx="1"')+R(xx+3,cy+3,DG_CN.w-6,DG_CN.h-6,'#555b63')};
   const tip=esc((u.label||KN[k])+' · '+(u.model||'')+(u._rng?' · '+u._rng:''));
-  g+='<g class="dgu'+(sel?' sel':'')+'" data-id="'+u.id+'"><title>'+tip+'</title>';
+  g+='<g class="dgu'+(sel?' sel':'')+(k!=='PS'&&k!=='CPU'?' mv':'')+(DGSEL.has(u.id)?' msel':'')+'" data-id="'+u.id+'"><title>'+tip+'</title>';
+  if(DGSEL.has(u.id))g+='<rect x="'+(x-3)+'" y="'+(y-3)+'" width="'+(w+4)+'" height="'+(h+6)+'" rx="4" class="dgms"/><circle cx="'+(x+bw-3)+'" cy="'+(y+3)+'" r="6.5" class="dgmsc"/><path d="M'+(x+bw-6)+' '+(y+3)+' l2.2 2.4 l4 -4.6" class="dgmsk"/>';
+  const mv=DGMV.u[u.id];if(mv)g+='<rect x="'+(x-5)+'" y="'+(y-5)+'" width="'+(w+8)+'" height="'+(h+10)+'" rx="5" class="dgmv'+(mv===2?' a':'')+'"/>';
   if(sel)g+='<rect x="'+(x-4)+'" y="'+(y-4)+'" width="'+(w+6)+'" height="'+(h+30)+'" rx="5" fill="none" stroke="#ffd43b" stroke-width="3.5" class="dgglow"/>';
   g+=R(x,y,bw,h,'#eef0f2',' rx="2" stroke="'+(sel?'var(--ac)':'#9aa1a9')+'" stroke-width="'+(sel?2.5:1)+'"');
   g+=R(x+1,y+1,bw-2,7,c);
@@ -1348,6 +1375,7 @@ function dgUnit(u,x,y,h){
       g+=bdg(nw!==''?'NW-'+nw:fam,y+h-46,'#e9ecef','#212529')}} // 네트워크 번호가 있으면 NW-번호, 없으면 종류(CLK 등)
   g+='<text x="'+cx+'" y="'+(y+h+11)+'" class="dgm"'+(k!=='PS'&&k!=='CPU'&&DG_T[k]?' style="fill:'+DG_T[k]+'"':'')+'>'+esc(m.length>7?m.slice(0,7):m)+'</text>';
   if(DG_LBL[k])g+='<text x="'+cx+'" y="'+(y+h+22)+'" class="dgk" fill="'+(DG_T[k]||'#e9ecef')+'">'+DG_K[k]+'</text>';
+  if(mv)g+='<text x="'+cx+'" y="'+(y+h+34)+'" class="dgmvt'+(mv===2?' a':'')+'">'+(mv===1?'옮김':'주소 변경')+'</text>';
   g+='</g>';
   return {g,w};
 }
@@ -1381,6 +1409,7 @@ function renderDiag(){
       const ex=Math.max(ux,X0+12+34*3);
       // 랙: 평면 회색 틀 + 오른쪽 엔드 커버(유닛과 같은 높이)
       frames+='<rect x="'+X0+'" y="'+y+'" width="'+(ex-X0+16)+'" height="'+RH+'" rx="6" fill="#343a40"/><rect x="'+(X0+4)+'" y="'+(y+4)+'" width="'+(ex-X0+8)+'" height="'+(RH-8)+'" rx="4" fill="#4a5058"/>';
+      t.fx=X0;t.fw=ex-X0+16;if(DGMV.r[t.r.id])dots+='<rect x="'+(X0-5)+'" y="'+(y-5)+'" width="'+(ex-X0+26)+'" height="'+(RH+10)+'" rx="8" class="dgmv"/>';
       frames+='<rect x="'+(ex+1)+'" y="'+(y+UY)+'" width="9" height="'+UH+'" rx="2" fill="#c3c8ce" stroke="#9aa1a9" stroke-width="1"/>';svg+=ug;
       if(!us.length)svg+='<text x="'+(X0+20)+'" y="'+(y+RH/2)+'" class="dgn">유닛 없음</text>';
       t.nm=(st.name||'PLC')+(t.ri===0?'':' · 증설 '+t.ri);t.sub=us.filter(u=>isSlot(u.kind)).length+'유닛';t.lx=X0+2;
@@ -1433,6 +1462,8 @@ function renderDiag(){
   const W=Math.max(right+resv,labEnd,380);
   const lg='<g transform="translate('+PM+','+(H+2)+')" class="dglg">'+wire('M0 0 H22','var(--dgPw)',LW)+'<text x="28" y="4">전원(AC/DC)</text>'+wire('M100 0 H122','var(--dgIO)',LW+.4)+'<text x="128" y="4">I/O 연결 케이블</text>'+wire('M228 0 H250','var(--dgCom)',LW,'7 4')+'<text x="256" y="4">통신</text>'+wire('M296 0 H318','var(--bad)',LW,'6 4')+'<text x="324" y="4">누락</text></g>';
   $('dgB').innerHTML='<svg class="'+(S.units.some(u=>u.id===selU)?'hassel':'')+'" viewBox="0 0 '+W+' '+(H+12)+'" style="width:100%;max-width:'+Math.round(W*1.6)+'px;height:auto;margin:0 auto" xmlns="http://www.w3.org/2000/svg">'+DG_DEFS+labels+frames+lines+svg+dots+lg+'</svg>'+ckHTML(CK); // 케이블은 랙 틀 위, 유닛 아래
+  if(typeof RW!=='undefined')RW.querySelectorAll('.mod[data-id]').forEach(m=>m.classList.toggle('msel',DGSEL.has(m.dataset.id))); // 아래 랙 화면에도 같은 노란 테두리
+  renderDiag.geo={horiz,UH,tiles:tiles.map(t=>({rid:t.r.id,st:t.st.id,ri:t.ri,x:t.fx,w:t.fw,y:t.y,h:RH,units:t.us.map(u=>({id:u.id,k:u.kind,x:pos[u.id].x,w:pos[u.id].w,y:pos[u.id].y}))}))}; // 끌어서 옮기기용 위치표
   // 랙·유닛 선택이 바뀌면 그와 관련된 알림을 반짝여서 알려 줌
   const fk=curRack().id+'|'+(selU||'');if(fk!==renderDiag.fk){if(renderDiag.fk!=null)flashCk();renderDiag.fk=fk}
 }
@@ -1482,6 +1513,8 @@ function cfgCheck(){
   for(const u of S.units){if(!(isAna(u.kind)||u.kind==='COM')||!RK.byId(u.rack))continue;const nm=(u.label||KN[u.kind])+' ('+dgShort(u.model)+')';
     cfgDup(u).forEach(m=>add('bad',nm+': '+m,{t:'autoNo',l:'번호 자동 지정'},u.id));
     if(u.kind==='COM'&&String(u.nd??'').trim()==='')add('warn',nm+': 노드 번호 미입력 (추천 '+rec[u.id].nd+')',{t:'recOne',u:u.id,l:'추천값 적용'},u.id);
+    if(u.kind==='COM'){const nd=String(u.nd??'').trim(),R={CLK:[1,32,'Controller Link(와이어)'],ETN:[1,254,'Ethernet FINS'],DRM:[0,63,'DeviceNet']}[comFam(u.model||'')]; // 네트워크별 노드 범위
+      if(nd!==''&&R&&(!/^\d+$/.test(nd)||+nd<R[0]||+nd>R[1]))add('bad',nm+': '+R[2]+' 노드 번호는 '+R[0]+'~'+R[1]+'입니다 (현재 '+nd+')',{t:'recOne',u:u.id,l:'추천값 적용'},u.id)}
     const r=rec[u.id];if(r&&((+u.no||0)!==r.no||(u.kind==='COM'&&(String(u.nd??'')!==r.nd||String(u.nw??'')!==String(r.nw)))))off++;
   }
   if(off)add('info','유닛·노드·네트워크 번호 중 '+off+'대가 추천값(랙 순서대로 0부터, 노드 1부터)과 다릅니다',{t:'autoNo',l:'일괄 자동 지정'});
@@ -1552,8 +1585,95 @@ if(window.ResizeObserver){let dgLW=0,dgTm;new ResizeObserver(es=>{const w=Math.r
 // 구성도 유닛: 한 번 클릭 = 선택만, 더블클릭 = 아래 랙의 해당 유닛으로 이동·강조 (클릭마다 다시 그려서 dblclick 대신 직접 판정)
 let dgClk={id:null,t:0};
 $('dgB').addEventListener('click',e=>{const g=e.target.closest('.dgu');if(!g)return;const u=S.units.find(x=>x.id===g.dataset.id);if(!u)return;
+  if(e.ctrlKey||e.metaKey){if(u.kind==='PS'||u.kind==='CPU')return toast('전원·CPU는 자리가 정해져 있어 함께 옮길 수 없습니다');
+    const s0=S.units.find(x=>x.id===selU);if(!DGSEL.size&&s0&&s0.id!==u.id&&s0.kind!=='PS'&&s0.kind!=='CPU')DGSEL.add(s0.id);
+    if(DGSEL.has(u.id))DGSEL.delete(u.id);else DGSEL.add(u.id);selU=u.id;selRack=u.rack;renderRack();RW.querySelectorAll('.mod[data-id]').forEach(m=>m.classList.toggle('msel',DGSEL.has(m.dataset.id)));
+    toast(DGSEL.size?'유닛 '+DGSEL.size+'개 선택 · 그중 하나를 끌면 함께 옮겨집니다 · Esc: 선택 해제':'여러 개 선택을 해제했습니다');return}
+  if(DGSEL.size){DGSEL.clear()}
   const now=Date.now(),dbl=dgClk.id===u.id&&now-dgClk.t<450;dgClk=dbl?{id:null,t:0}:{id:u.id,t:now};
   selU=u.id;selRack=u.rack;renderRack();sideTab('sel');if(dbl){focusSel&&focusSel();selPulse(u.id)}});
+// ── 구성도에서 끌어서 위치 바꾸기: 유닛(같은 랙 안 · 다른 랙으로), 증설 랙(순서 · 다른 PLC로) ──
+//  I/O 맵은 랙·슬롯 순서대로 주소를 매기므로, 옮기면 뒤쪽 유닛 주소가 바뀜 → 옮긴 것(노랑)과 주소가 바뀐 유닛(주황 점선)을 잠시 강조
+//  전원·CPU는 자리가 정해져 있어 끌지 않음. 터치는 길게 눌렀다가 끌기, Esc로 취소
+let DD=null,dgNoClk=0;
+function dgMark(uids,rids,before){DGMV.u={};DGMV.r={};let n=0;
+  S.units.forEach(u=>{if(before[u.id]!==undefined&&before[u.id]!==u._rng&&!uids.includes(u.id)){DGMV.u[u.id]=2;n++}});
+  uids.forEach(id=>DGMV.u[id]=1);rids.forEach(id=>DGMV.r[id]=1);
+  clearTimeout(DGMV.tm);DGMV.tm=setTimeout(()=>{DGMV.u={};DGMV.r={};if(view==='rack')renderDiag();RW.querySelectorAll('.mvd,.mva').forEach(x=>x.classList.remove('mvd','mva'))},5000);
+  renderDiag();
+  Object.entries(DGMV.u).forEach(([id,v])=>{const m=RW.querySelector('.mod[data-id="'+id+'"]');m&&m.classList.add(v===1?'mvd':'mva')});
+  rids.forEach(id=>{const b=RW.querySelector('[data-rk="'+id+'"]');b&&b.classList.add('mvd')});
+  return n}
+const dgPt=e=>{const sv=$('dgB').querySelector('svg'),m=sv&&sv.getScreenCTM();if(!m)return {x:-1e6,y:-1e6};const p=new DOMPoint(e.clientX,e.clientY).matrixTransform(m.inverse());return {x:p.x,y:p.y}};
+function dgTile(p,L,pad){let b=null,bd=1e18;for(const t of L){const dx=p.x<t.x?t.x-p.x:p.x>t.x+t.w?p.x-t.x-t.w:0,dy=p.y<t.y-pad?t.y-pad-p.y:p.y>t.y+t.h+pad?p.y-t.y-t.h-pad:0,d=dx*dx+dy*dy;if(d<bd){bd=d;b=t}}return b}
+function dgTarget(d,p){const G=renderDiag.geo;if(!G)return null;
+  if(d.kind==='u'){const t=dgTile(p,G.tiles,24);if(!t)return null;const us=t.units;let i=us.length;
+    for(let k=0;k<us.length;k++)if(p.x<us[k].x+us[k].w/2){i=k;break}
+    let lock=0;while(lock<us.length&&(us[lock].k==='PS'||us[lock].k==='CPU'))lock++;i=Math.max(i,lock); // 전원·CPU 앞에는 못 넣음
+    const bx=i<us.length?us[i].x-1:(us.length?us.at(-1).x+us.at(-1).w-1:t.x+14);return {t,i,bx}}
+  const t=dgTile(p,G.tiles.filter(x=>x.rid!==d.id),24);if(!t)return null;
+  return {t,after:t.ri===0||(G.horiz?p.x>t.x+t.w/2:p.y>t.y+t.h/2)}}
+// 증설 랙 놓을 자리 → [대상 PLC, 이 랙 앞에 넣기(null이면 그 PLC 맨 끝)]
+function dgRackRef(d,tg){const st=RK.byId(tg.t.st),ex=RK.group(st).slice(1).filter(r=>r.id!==d.id);
+  if(tg.t.ri===0)return [st,ex[0]||null];const k=ex.findIndex(r=>r.id===tg.t.rid);return [st,tg.after?(ex[k+1]||null):ex[k]]}
+function dgStart(e){if(!DD)return;DD.on=true;const B=$('dgB'),sv=B.querySelector('svg');if(!sv){DD=null;return}B.classList.add('dgdrag');
+  const gh=document.createElement('div');gh.className='dgghost';
+  if(DD.kind==='u'){const u=S.units.find(x=>x.id===DD.id);gh.innerHTML=(DD.ids.length>1?'유닛 '+DD.ids.length+'개 함께':esc(u.label||KN[u.kind]))+'<small>'+esc(u.model||'')+' · 놓을 자리로 끌기</small>';DD.ids.forEach(id=>{const g=sv.querySelector('.dgu[data-id="'+id+'"]');g&&g.classList.add('dgsrc')})}
+  else gh.innerHTML=esc(RK.name(RK.byId(DD.id)))+'<small>증설 랙 · 놓을 자리로 끌기</small>';
+  document.body.appendChild(gh);DD.gh=gh;
+  const o=document.createElementNS('http://www.w3.org/2000/svg','g');o.id='dgdd';sv.appendChild(o);DD.o=o;
+  if(DD.touch&&navigator.vibrate)navigator.vibrate(15);dgMove(e)}
+function dgMove(e){const d=DD;if(!d||!d.on)return;d.gh.style.left=e.clientX+'px';d.gh.style.top=e.clientY+'px';
+  const G=renderDiag.geo,tg=dgTarget(d,dgPt(e));d.tg=tg;let h='';
+  if(tg){const t=tg.t;h+='<rect class="tgt" x="'+(t.x-4)+'" y="'+(t.y-4)+'" width="'+(t.w+8)+'" height="'+(t.h+8)+'" rx="8"/>';
+    if(d.kind==='u'){const y=t.y+4,H=t.h-8;h+='<rect class="bar" x="'+(tg.bx-3)+'" y="'+y+'" width="6" height="'+H+'" rx="3"/><path class="bar" d="M'+(tg.bx-8)+' '+(y-9)+' h16 l-8 9z"/><path class="bar" d="M'+(tg.bx-8)+' '+(y+H+9)+' h16 l-8 -9z"/>'}
+    else{const r=dgRackRef(d,tg),T=G.tiles,ref=r[1]&&T.find(x=>x.rid===r[1].id),lastEx=RK.group(r[0]).filter(x=>x.id!==d.id).at(-1),tl=ref||T.find(x=>x.rid===lastEx.id),aft=!ref;
+      if(G.horiz){const bx=aft?tl.x+tl.w+9:tl.x-13;h+='<rect class="bar" x="'+(bx-3)+'" y="'+(tl.y-4)+'" width="6" height="'+(tl.h+8)+'" rx="3"/>'}
+      else{const by=aft?tl.y+tl.h+18:tl.y-34;h+='<rect class="bar" x="'+(tl.x-4)+'" y="'+(by-3)+'" width="'+(tl.w+8)+'" height="6" rx="3"/><path class="bar" d="M'+(tl.x-14)+' '+(by-8)+' v16 l10 -8z"/>'}}}
+  d.o.innerHTML=h;
+  let no='';if(tg&&d.kind==='r'){const st=RK.byId(tg.t.st),cur=RK.of(RK.byId(d.id));if(st!==cur){const L=expLim(st);if(RK.group(st).length-1>=L.n)no=L.cpu+'은(는) 증설 랙 최대 '+L.n+'단'}}
+  d.no=no;d.gh.classList.toggle('no',!!no);const sm=d.gh.querySelector('small');if(sm)sm.textContent=no||(d.kind==='u'?(d.ids.length>1?d.ids.length+'개':(S.units.find(x=>x.id===d.id).model||''))+' → '+(tg?RK.name(RK.byId(tg.t.rid))+' · '+(tg.i+1)+'번째 자리':'놓을 자리로 끌기'):'증설 랙 → '+(tg?(tg.t.ri===0?RK.byId(tg.t.st).name+' CPU 랙 바로 아래':RK.name(RK.byId(tg.t.rid))+(tg.after?' 다음':' 앞')):'놓을 자리로 끌기'))}
+function dgEnd(d=DD){if(d){d.gh&&d.gh.remove();d.o&&d.o.remove()}document.querySelectorAll('.dgghost,#dgdd').forEach(x=>x.remove());$('dgB').classList.remove('dgdrag');$('dgB').querySelectorAll('.dgsrc').forEach(g=>g.classList.remove('dgsrc'))}
+function dgPos(){const m={},l={};(renderDiag.geo?renderDiag.geo.tiles:[]).forEach(t=>t.units.forEach(u=>m[u.id]={x:u.x,y:u.y}));
+  RW.querySelectorAll('.mod[data-id]').forEach(e=>{const r=e.getBoundingClientRect();l[e.dataset.id]={x:r.left,y:r.top}});return {m,l}}
+function dgSlide(P){if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;const sv=$('dgB').querySelector('svg'),n={},A=[];
+  (renderDiag.geo?renderDiag.geo.tiles:[]).forEach(t=>t.units.forEach(u=>n[u.id]=u));
+  for(const id in P.m){const a=P.m[id],b=n[id];if(!b||(a.x===b.x&&a.y===b.y))continue;const g=sv&&sv.querySelector('.dgu[data-id="'+id+'"]');if(g)A.push([g,a.x-b.x,a.y-b.y])}
+  let k=0;RW.querySelectorAll('.mod[data-id]').forEach(e=>{const a=P.l[e.dataset.id];if(!a)return;const r=e.getBoundingClientRect(),dx=a.x-r.left,dy=a.y-r.top;if(Math.abs(dx)+Math.abs(dy)<1)return;
+    if(!k){e.style.transform='translateX(100px)';k=100/((e.getBoundingClientRect().left-r.left)||100);e.style.transform=''} // 화면 배율 보정
+    A.push([e,dx*k,dy*k])});
+  A.forEach(([el,dx,dy])=>el.animate([{transform:'translate('+dx+'px,'+dy+'px)'},{transform:'translate(0,0)'}],{duration:480,easing:'cubic-bezier(.22,.9,.24,1)'}))}
+function dgDrop(d){const tg=d.tg;dgEnd(d);dgNoClk=Date.now();if(!tg)return;const P0=dgPos();
+  const before={};S.units.forEach(u=>before[u.id]=u._rng);
+  if(d.kind==='u'){const G=d.ids.map(id=>S.units.find(x=>x.id===id)).filter(Boolean);if(!G.length)return;const u=S.units.find(x=>x.id===d.id)||G[0],rid2=tg.t.rid;
+    const L=S.units.filter(x=>x.rack===rid2),i=tg.i-L.slice(0,tg.i).filter(x=>G.includes(x)).length; // 앞쪽에서 빠지는 만큼 자리 당기기
+    const sig=()=>S.units.map(x=>x.id+'@'+x.rack).join(),was=sig(),keep=S.units.slice(),racks0=G.map(x=>x.rack),from=RK.name(RK.byId(u.rack));
+    G.forEach(x=>S.units.splice(S.units.indexOf(x),1));G.forEach((x,k)=>insAt(x,rid2,i+k));
+    if(sig()===was){S.units.splice(0,S.units.length,...keep);G.forEach((x,k)=>x.rack=racks0[k]);return toast('같은 자리입니다')}
+    const now=S.units.slice(),nr=G.map(x=>x.rack);S.units.splice(0,S.units.length,...keep);G.forEach((x,k)=>x.rack=racks0[k]);
+    snap();S.units.splice(0,S.units.length,...now);G.forEach((x,k)=>x.rack=nr[k]);DGSEL.clear();selU=u.id;selRack=rid2;save();render();
+    const n=dgMark(G.map(x=>x.id),[],before),to=RK.name(RK.byId(rid2));dgSlide(P0);
+    toast((G.length>1?'유닛 '+G.length+'개를 ':'['+(u.label||KN[u.kind])+'] ')+(from===to?'':from+' → ')+to+(G[0]._slot!=null?' 슬롯 '+G[0]._slot+(G.length>1?'~'+G.at(-1)._slot:''):'')+'(으)로 옮겼습니다'+(n?' · I/O 주소가 바뀐 유닛 '+n+'개 (주황 점선)':'')+' · Ctrl+Z 되돌리기');return}
+  if(d.no)return toast(d.no+' — 옮길 수 없습니다');
+  const r=RK.byId(d.id);if(!r)return;const [st,ref]=dgRackRef(d,tg),was=S.racks.map(x=>x.id+'>'+(x.of||'')).join(),oldNm=RK.name(r);
+  const R2=S.racks.filter(x=>x!==r);if(ref)R2.splice(R2.indexOf(ref),0,r);else{const g=RK.group(st).filter(x=>x!==r);R2.splice(R2.indexOf(g.at(-1))+1,0,r)}
+  const of0=r.of;r.of=st.id;if(R2.map(x=>x.id+'>'+(x.of||'')).join()===was){r.of=of0;return toast('같은 자리입니다')}r.of=of0;
+  snap();r.of=st.id;S.racks.splice(0,S.racks.length,...R2);selRack=r.id;save();render();
+  const n=dgMark(RK.units(r).map(u=>u.id),[r.id],before);dgSlide(P0);toast(oldNm+' → '+RK.name(r)+'(으)로 옮겼습니다'+(n?' · I/O 주소가 바뀐 유닛 '+n+'개 (주황 점선)':'')+' · Ctrl+Z 되돌리기')}
+$('dgB').addEventListener('pointerdown',e=>{if(e.button!==0||DD)return;const sv=e.target.closest('svg');const G=renderDiag.geo;if(!sv||!G)return;
+  const g=e.target.closest('.dgu');let kind,id;
+  if(g){const u=S.units.find(x=>x.id===g.dataset.id);if(!u||u.kind==='PS'||u.kind==='CPU')return;kind='u';id=u.id}
+  else{const p=dgPt(e),t=G.tiles.find(t=>p.x>=t.x&&p.x<=t.x+t.w&&p.y>=t.y-24&&p.y<=t.y+t.h);if(!t||t.ri===0)return;kind='r';id=t.rid}
+  DD={kind,id,ids:kind==='u'?(DGSEL.size>1&&DGSEL.has(id)?S.units.filter(u=>DGSEL.has(u.id)).map(u=>u.id):[id]):[],x0:e.clientX,y0:e.clientY,on:false,pid:e.pointerId,touch:e.pointerType==='touch',tm:0};
+  if(DD.touch){const e0={clientX:e.clientX,clientY:e.clientY};DD.tm=setTimeout(()=>{if(DD&&!DD.on)dgStart(e0)},380)}});
+addEventListener('pointermove',e=>{if(!DD||e.pointerId!==DD.pid)return;
+  if(!DD.on){const m=Math.hypot(e.clientX-DD.x0,e.clientY-DD.y0);if(DD.touch){if(m>8){clearTimeout(DD.tm);DD=null}return}if(m<6)return;dgStart(e)}
+  dgMove(e)});
+addEventListener('pointerup',e=>{if(!DD||e.pointerId!==DD.pid)return;clearTimeout(DD.tm);const d=DD;if(d.on){dgMove(e);DD=null;dgDrop(d)}else DD=null});
+addEventListener('pointercancel',()=>{if(!DD)return;clearTimeout(DD.tm);dgEnd();DD=null});
+addEventListener('keydown',e=>{if(e.key!=='Escape')return;if(DD&&DD.on){e.stopPropagation();dgEnd();DD=null;dgNoClk=Date.now();toast('옮기기를 취소했습니다')}else if(DGSEL.size){DGSEL.clear();if(view==='rack')renderDiag();toast('여러 개 선택을 해제했습니다')}},true);
+document.addEventListener('touchmove',e=>{if(DD&&DD.on)e.preventDefault()},{passive:false});
+$('dgB').addEventListener('click',e=>{if(Date.now()-dgNoClk<400){e.stopImmediatePropagation();e.preventDefault()}},true); // 끌고 난 뒤의 클릭은 무시
 // 화면 빈 곳을 클릭하면 유닛 선택 해제 (유닛·편집 패널·버튼·입력칸·대화상자 클릭은 제외)
 document.addEventListener('click',e=>{if(!selU||view!=='rack'||e.button!==0)return;
   if(e.target.closest('.mod,.dgu,.dgck,.rwarn,[data-ck],.rk-side,#qe,.mdd,.spl,.dlg,.fr,.dupw,#fmenu,button,input,select,textarea,label,a,[contenteditable="true"],[data-ra]'))return;
@@ -1660,7 +1780,7 @@ function cfgHTML(u){
   }
   if(k==='COM'){const fam=comFam(u.model);
     h+='<div class="cfr"><span class="cfl">유닛 번호<br><small>UNIT No. (0~F)</small></span>'+dial('UNIT',no,16)+'</div>';
-    if(fam==='CLK'){const nd=+u.nd||1;h+='<div class="cfr"><span class="cfl">노드 번호<br><small>NODE No. (01~32)</small></span>'+dials2(nd,10,'×10','×1')+'<label class="cfi">노드<input type="number" min="1" max="62" data-cf="node" value="'+nd+'"></label></div>'
+    if(fam==='CLK'){const nd=+u.nd||1;h+='<div class="cfr"><span class="cfl">노드 번호<br><small>NODE No. (01~32)</small></span>'+dials2(nd,10,'×10','×1')+'<label class="cfi">노드<input type="number" min="1" max="32" data-cf="node" value="'+nd+'"></label></div>'
       +'<div class="cfg2"><label>통신 속도<select data-cf="baud">'+['2Mbps','1Mbps','500kbps'].map(b=>'<option'+((c.baud||'2Mbps')===b?' selected':'')+'>'+b+'</option>').join('')+'</select></label><label>종단 저항 (TER)<select data-cf="term">'+[['','OFF (중간 노드)'],['on','ON (양 끝 노드)']].map(([v,l])=>'<option value="'+v+'"'+((c.term||'')===v?' selected':'')+'>'+l+'</option>').join('')+'</select></label></div><div class="cfn">통신 속도는 네트워크 전체가 같아야 하고, 종단 저항은 케이블 양 끝 두 노드만 ON입니다.</div>'}
     else if(fam==='ETN'){const nd=+u.nd||1;h+='<div class="cfr"><span class="cfl">노드 번호<br><small>NODE No. (01~FE, 16진)</small></span>'+dials2(nd,16,'×16¹','×16⁰')+'<label class="cfi">노드<input type="number" min="1" max="254" data-cf="node" value="'+nd+'"></label></div>'
       +'<div class="cfg2"><label style="grid-column:1/-1">IP 주소<input data-cf="ip" placeholder="예: 192.168.250.'+nd+'" value="'+esc(c.ip||'')+'"></label></div><div class="cfn">IP 주소 마지막 자리와 노드 번호를 같게 맞추면 관리가 쉽습니다.</div>'}
@@ -2088,7 +2208,7 @@ $('gbar').addEventListener('change',e=>{const id=e.target.id,v=e.target.value;
   if(id==='oSt')S.fst=v;else if(id==='oF')S.flt=v;else if(id==='oP')S.perRow=+v;else if(id==='oS')S.show=v;else if(id==='oW')S.wrap=e.target.checked;else if(id==='oH')S.rowH=+v;else if(id==='fF')S.font.ff=v;else if(id==='fS')S.font.fs=+v;else if(id==='fZ'){applyFmt(f=>{f.fs=+v||0});return}else return;
   A=B=null;save();renderGrid()});
 $('gbar').addEventListener('input',e=>{if(e.target.id==='oH'){const t=gw.querySelector('table.g');t&&t.style.setProperty('--rh',e.target.value+'px')}});
-function doUndo(){if(!undo.length)return toast('되돌릴 내용이 없습니다');redo.push(JSON.stringify(S));S=JSON.parse(undo.pop());fixS();save();render()}
+function doUndo(){DGSEL.clear();if(!undo.length)return toast('되돌릴 내용이 없습니다');redo.push(JSON.stringify(S));S=JSON.parse(undo.pop());fixS();save();render()}
 function doRedo(){if(!redo.length)return toast('다시 실행할 내용이 없습니다');undo.push(JSON.stringify(S));S=JSON.parse(redo.pop());fixS();save();render()}
 
 // ── 찾기 · 바꾸기 ──
@@ -2575,18 +2695,54 @@ async function xUnzip(buf){
 const xDoc=t=>new DOMParser().parseFromString(t||'<x/>','application/xml');
 const xCol=s=>{let n=0;for(const c of s)n=n*26+c.charCodeAt(0)-64;return n-1};
 const xNum=v=>{const x=Number(v);return v!==''&&isFinite(x)?String(+x.toPrecision(12)):v};
+// 셀 서식(사용자 정의 표시 형식) 적용: 엑셀 화면에 보이는 글자 그대로 읽기
+//  예) 값 "W-H2SO4#6 [MAIN] LOOP BOX-060-LB" + 서식 @" LEAK#A" → "… LOOP BOX-060-LB LEAK#A"
+//      값 1 + 서식 "CJ1W-ID261_"00"-4" → "CJ1W-ID261_01-4"
+//  글자를 덧붙이는 서식(따옴표·\ 글자가 들어간 것)만 적용하고, 날짜·%·지수·일반 숫자 서식은 지금처럼 원래 값
+function xFmtSecs(code){const s=[];let cur='',q=false;for(let i=0;i<code.length;i++){const c=code[i];
+  if(c==='"'){q=!q;cur+=c}else if(c==='\\'&&!q){cur+=c+(code[i+1]||'');i++}else if(c===';'&&!q){s.push(cur);cur=''}else cur+=c}s.push(cur);return s}
+function xFmtNum(p,n){ // p: 0 # ? , . 로 된 숫자 자리 패턴
+  const k=p.indexOf('.'),ip=(k<0?p:p.slice(0,k)).replace(/,/g,''),dp=k<0?'':p.slice(k+1).replace(/,/g,'');
+  const dec=(dp.match(/[0#?]/g)||[]).length,mz=(dp.match(/0/g)||[]).length,imin=(ip.match(/0/g)||[]).length;
+  let [a,b='']=Math.abs(n).toFixed(dec).split('.');if(imin===0&&a==='0')a='';a=a.padStart(imin,'0');
+  if(p.includes(','))a=a.replace(/\B(?=(\d{3})+(?!\d))/g,',');b=b.replace(/0+$/,'');b=b.padEnd(mz,'0');
+  return a+(b||(k>=0&&mz)?'.'+b:'')}
+function xFmt(code,raw,isNum){
+  if(!code||!/"|\\/.test(code))return null;                       // 덧붙이는 글자가 없는 서식은 그대로
+  const S=xFmtSecs(code);let sec,n=0,neg=false;
+  if(isNum){n=Number(raw);if(!isFinite(n))return null;sec=n>0?S[0]:n<0?(S[1]??(neg=true,S[0])):(S[2]??S[0]);}
+  else{sec=S.length>=4?S[3]:S.find(s=>/@/.test(s.replace(/"[^"]*"/g,'')));if(sec==null)return null}
+  sec=sec.replace(/\[[^\]]*\]/g,'');const bare=sec.replace(/"[^"]*"|\\./g,'');
+  if(isNum&&(/[ymdhs%]|E[+-]/i.test(bare)||/@/.test(bare)))return null; // 날짜·시간·%·지수 서식은 원래 값
+  let out=neg?'-':'',i=0,numDone=false;
+  while(i<sec.length){const c=sec[i];
+    if(c==='"'){const j=sec.indexOf('"',i+1);out+=sec.slice(i+1,j<0?sec.length:j);i=j<0?sec.length:j+1}
+    else if(c==='\\'){out+=sec[i+1]||'';i+=2}
+    else if(c==='_'){out+=' ';i+=2}else if(c==='*'){i+=2}
+    else if(c==='@'){out+=raw;i++}
+    else if(isNum&&/[0#?]/.test(c)){let j=i;while(j<sec.length&&/[0#?,.]/.test(sec[j]))j++;if(!numDone){out+=xFmtNum(sec.slice(i,j),n);numDone=true}i=j}
+    else{out+=c;i++}}
+  return out}
 async function xReadXlsx(buf){
   const get=await xUnzip(buf);
   const wb=xDoc(await get('xl/workbook.xml')),rel=xDoc(await get('xl/_rels/workbook.xml.rels'));
   const rm={};for(const r of rel.getElementsByTagName('Relationship'))rm[r.getAttribute('Id')]=r.getAttribute('Target');
   const sst=[];const ss=await get('xl/sharedStrings.xml');
   if(ss)for(const si of xDoc(ss).getElementsByTagName('si')){let t='';for(const ch of si.childNodes){if(ch.nodeName==='t')t+=ch.textContent;else if(ch.nodeName==='r')for(const x of ch.getElementsByTagName('t'))t+=x.textContent}sst.push(t)}
+  // 셀 서식 표: 셀의 s 번호 → 표시 형식 코드
+  const FMT={1:'0',2:'0.00',3:'#,##0',4:'#,##0.00',49:'@'},XF=[];const st=await get('xl/styles.xml');
+  if(st){const sd=xDoc(st);for(const nf of sd.getElementsByTagName('numFmt'))FMT[nf.getAttribute('numFmtId')]=nf.getAttribute('formatCode')||'';
+    const cx=sd.getElementsByTagName('cellXfs')[0];if(cx)for(const xf of cx.childNodes)if(xf.nodeName==='xf')XF.push(FMT[xf.getAttribute('numFmtId')]||'')}
   const out=[];
   for(const sh of wb.getElementsByTagName('sheet')){
     let tg=rm[sh.getAttribute('r:id')]||'';tg=tg.startsWith('/')?tg.slice(1):'xl/'+tg.replace(/^\.\//,'');
     const x=await get(tg);if(!x)continue;const grid=[];
     for(const c of xDoc(x).getElementsByTagName('c')){const m=/^([A-Z]+)(\d+)$/.exec(c.getAttribute('r')||'');if(!m)continue;const t=c.getAttribute('t');if(t==='e')continue;let v;
-      if(t==='inlineStr')v=c.textContent;else{const ve=c.getElementsByTagName('v')[0];if(!ve)continue;v=ve.textContent;if(t==='s')v=sst[+v]??'';else if(t!=='str'&&t!=='b')v=xNum(v)}
+      const fc=XF[+(c.getAttribute('s')||0)]||'';
+      if(t==='inlineStr'){v=c.textContent;const fv=xFmt(fc,v,false);if(fv!=null)v=fv}
+      else{const ve=c.getElementsByTagName('v')[0];if(!ve)continue;v=ve.textContent;
+        if(t==='s'||t==='str'){if(t==='s')v=sst[+v]??'';const fv=xFmt(fc,v,false);if(fv!=null)v=fv}  // 글자 + 사용자 정의 서식(@"…")
+        else if(t!=='b'){const fv=xFmt(fc,v,true);v=fv!=null?fv:xNum(v)}}                        // 숫자 + 글자 덧붙이는 서식
       (grid[+m[2]-1]??=[])[xCol(m[1])]=String(v).replace(/\s+/g,' ').trim()}
     out.push({name:sh.getAttribute('name')||'시트',grid});
   }
